@@ -144,7 +144,7 @@
   }
   function moreView() {
     if (ui.sub === 'settings') return btn('tab', t('back'), 'more') + settingsView();
-    return btn('sub', '⚙️ ' + t('settings'), 'settings', 'primary wide') + '<div class="card"><h2>' + t('others') + '</h2><div class="row between"><b>hodooa</b><a class="btn" target="_blank" rel="noopener" href="https://ecofriend-apps.github.io/hodooa/">' + t('open') + '</a></div><div class="row between"><b>' + t('adhkarApp') + '</b><span class="tag">' + t('soonApp') + '</span></div></div>';
+    return btn('sub', '⚙️ ' + t('settings'), 'settings', 'primary wide') + '<div class="card"><h2>' + t('others') + '</h2><div class="row between"><b>هدوء</b><a class="btn" target="_blank" rel="noopener" href="https://ecofriend-apps.github.io/hodooa/">' + t('open') + '</a></div><div class="row between"><b>صدى الذكر</b><a class="btn" target="_blank" rel="noopener" href="https://ecofriend-apps.github.io/sada-dhikr/">' + t('open') + '</a></div></div>';
   }
   function qiblaView() {
     const q = Math.round(E.qibla(S.loc.lat, S.loc.lng)), h = ui.heading;
