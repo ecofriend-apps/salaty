@@ -1,5 +1,5 @@
 /* network first, cached copy when offline */
-const C = 'prayer-v6';
+const C = 'prayer-v7';
 const FILES = ['./', 'index.html', 'style.css', 'adhan.js', 'cities.js', 'i18n.js', 'quran.js', 'quran.woff2', 'engine.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('prayer-') && x !== C).map(x => caches.delete(x))))); self.clients.claim(); });
