@@ -144,7 +144,7 @@
   }
   function moreView() {
     if (ui.sub === 'settings') return btn('tab', t('back'), 'more') + settingsView();
-    return btn('sub', '⚙️ ' + t('settings'), 'settings', 'primary wide') + '<div class="card"><h2>' + t('others') + '</h2><div class="row between"><b>هدوء</b><a class="btn" target="_blank" rel="noopener" href="https://ecofriend-apps.github.io/hodooa/">' + t('open') + '</a></div><div class="row between"><b>صدى الذكر</b><a class="btn" target="_blank" rel="noopener" href="https://ecofriend-apps.github.io/sada-dhikr/">' + t('open') + '</a></div></div>';
+    return btn('sub', '⚙️ ' + t('settings'), 'settings', 'primary wide') + '<p class="small muted">الإصدار 10</p><div class="card"><h2>' + t('others') + '</h2><div class="row between"><b>هدوء</b><a class="btn" target="_blank" rel="noopener" href="https://ecofriend-apps.github.io/hodooa/">' + t('open') + '</a></div><div class="row between"><b>صدى الذكر</b><a class="btn" target="_blank" rel="noopener" href="https://ecofriend-apps.github.io/sada-dhikr/">' + t('open') + '</a></div></div>';
   }
   function qiblaView() {
     const q = Math.round(E.qibla(S.loc.lat, S.loc.lng)), h = ui.heading;
@@ -153,7 +153,7 @@
   function settingsView() {
     const nt = !('Notification' in window) ? '<p class="muted">' + t('notifNo') + '</p>' : Notification.permission === 'granted' ? '<p class="muted">' + t('notifOn') + '</p>' : btn('notif', t('notif'));
     const tones = MODES.map(x => [x, t('tn_' + x)]);
-    return '<div class="card">' + select(t('lang'), 'lang', [['auto', t('auto')]].concat(LANGS)) + select(t('theme'), 'theme', [['auto', t('auto')], ['light', t('light')], ['dark', t('dark')]]) + '<div>' + t('color') + '<div class="row">' + ['green', 'teal', 'blue', 'purple', 'brown', 'rose'].map(c => '<button class="sw" data-a="color" data-v="' + c + '" data-c="' + c + '" aria-label="' + c + '" aria-pressed="' + (!S.custom && (S.color || 'green') === c) + '"></button>').join('') + '</div></div><label class="row">' + (lang() === 'ar' ? 'لون من اختيارك' : 'Custom colour') + '<input type="color" id="custom" value="' + (S.custom || '#1e7b34') + '"></label>' + '<label class="row"><input type="checkbox" id="big" data-f="big"' + (S.big ? ' checked' : '') + '>' + t('big') + '</label></div>' +
+    return '<div class="card">' + select(t('lang'), 'lang', [['auto', t('auto')]].concat(LANGS)) + select(t('theme'), 'theme', [['auto', t('auto')], ['light', t('light')], ['dark', t('dark')]]) + '<div>' + t('color') + '<div class="row">' + ['green', 'teal', 'blue', 'purple', 'brown', 'rose'].map(c => '<button class="sw" data-a="color" data-v="' + c + '" data-c="' + c + '" aria-label="' + c + '" aria-pressed="' + (!S.custom && (S.color || 'blue') === c) + '"></button>').join('') + '</div></div><label class="row">' + (lang() === 'ar' ? 'لون من اختيارك' : 'Custom colour') + '<input type="color" id="custom" value="' + (S.custom || '#1e7b34') + '"></label>' + '<label class="row"><input type="checkbox" id="big" data-f="big"' + (S.big ? ' checked' : '') + '>' + t('big') + '</label></div>' +
       '<div class="card">' + select(t('method'), 'method', E.METHODS.map(m => [m, t('m_' + m)])) + select(t('madhab'), 'madhab', [['shafi', t('shafi')], ['hanafi', t('hanafi')]]) + field(t('hij'), 'hijriOffset') + '<details><summary>' + t('adjust') + '</summary><div class="card">' + E.IDS.map(id => field(t(id), 'adjust.' + id)).join('') + '</div></details></div>' +
       '<div class="card"><h2>' + t('alerts') + '</h2><p class="small muted">' + t('openNote') + '</p>' + nt + field(t('before'), 'before') + field(t('every'), 'every') + field(t('max'), 'max') + field(t('endWarn'), 'endWarn') + field(t('suhoorMin'), 'suhoorMin') + select(t('volume'), 'volume', [['normal', t('normal')], ['loud', t('loud')], ['max', t('maxv')]]) + '</div>' +
       '<div class="card"><h2>' + t('tones') + '</h2>' + E.IDS.map(id => '<div class="row"><div class="grow">' + select(t(id), 'tones.' + id, tones) + '</div>' + btn('play', t('test'), id) + '</div>').join('') + select(t('remind'), 'remind', ['beep', 'vibrate', 'silent'].map(x => [x, t('tn_' + x)])) + btn('stop', t('stop')) + '</div>' +
@@ -172,17 +172,24 @@
     s.setProperty('--accent-ink', dark ? '#0b1210' : '#ffffff');
     s.setProperty('--accent-soft', 'color-mix(in srgb, ' + c + ' 20%, var(--surface))');
   }
+  const NAVI = {
+    today: '<path d="M6 21v-8c0-3 3-4 6-7 3 3 6 4 6 7v8M3 21h18M10 21v-4a2 2 0 0 1 4 0v4M12 6V3"/>',
+    log: '<path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8.5 15l2.5 2.5 4.5-4.5"/>',
+    adhkar: '<path d="M12 6c-2-2-5-2-9-1v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1zM12 6v14"/>',
+    qibla: '<circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/>',
+    more: '<path d="M4 7h16M4 12h16M4 17h16"/>'
+  };
   function render() {
-    const d = document.documentElement; d.lang = lang(); d.dir = lang() === 'ar' || lang() === 'ur' ? 'rtl' : 'ltr'; d.dataset.color = S.color || 'green'; tint(S.custom, S.theme);
+    const d = document.documentElement; d.lang = lang(); d.dir = lang() === 'ar' || lang() === 'ur' ? 'rtl' : 'ltr'; d.dataset.color = S.color || 'blue'; tint(S.custom, S.theme);
     if (S.theme === 'auto') d.removeAttribute('data-theme'); else d.setAttribute('data-theme', S.theme);
     document.title = appName(); d.style.fontSize = S.big ? '20px' : '';
     const views = { today: todayView, log: logView, adhkar: adhkarView, qibla: qiblaView, more: moreView };
     const open = [...document.querySelectorAll('details')].map(x => x.open), f = document.activeElement && document.activeElement.id;
-    let h = '<h1>' + esc(appName()) + '</h1>';
+    let h = '<header class="sky"><h1>' + esc(appName()) + '</h1></header>';
     if (ui.ad) h += '<a class="card" target="_blank" rel="noopener" href="' + esc(ui.ad.url) + '"><span class="tag">' + t('ad') + '</span>' + esc(ui.ad.text) + '</a>';
     const locked = S.pin && !ui.unlocked;
     h += locked ? '<div class="card"><h2>' + t('lock') + '</h2><input id="pinin" type="password" inputmode="numeric" maxlength="4">' + btn('unlock', t('open'), '', 'primary') + '</div>' : !S.onboarded ? welcomeView() : !S.loc || ui.config === 'loc' ? locationView() + '<p class="small muted">' + t('disclaimer') + '</p>' : views[ui.tab]();
-    if (S.loc && S.onboarded && !locked) h += '<nav>' + ['today', 'log', 'adhkar', 'qibla', 'more'].map(k => '<button data-a="tab" data-v="' + k + '" aria-current="' + (ui.tab === k) + '">' + t(k) + '</button>').join('') + '</nav>';
+    if (S.loc && S.onboarded && !locked) h += '<nav>' + ['today', 'log', 'adhkar', 'qibla', 'more'].map(k => '<button data-a="tab" data-v="' + k + '" aria-current="' + (ui.tab === k) + '"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + NAVI[k] + '</svg><span>' + t(k) + '</span></button>').join('') + '</nav>';
     if (curAud) h += '<button class="primary stopbar" data-a="stop" data-v="">' + t('stop') + '</button>';
     if (ui.toast) h += '<div class="toast" role="status">' + esc(ui.toast) + '</div>';
     if (ui.focus) h += focusView();
