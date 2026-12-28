@@ -153,7 +153,7 @@
   function settingsView() {
     const nt = !('Notification' in window) ? '<p class="muted">' + t('notifNo') + '</p>' : Notification.permission === 'granted' ? '<p class="muted">' + t('notifOn') + '</p>' : btn('notif', t('notif'));
     const tones = MODES.map(x => [x, t('tn_' + x)]);
-    return '<div class="card">' + select(t('lang'), 'lang', [['auto', t('auto')]].concat(LANGS)) + select(t('theme'), 'theme', [['auto', t('auto')], ['light', t('light')], ['dark', t('dark')]]) + '<div>' + t('color') + '<div class="row">' + ['green', 'teal', 'blue', 'purple', 'brown', 'rose'].map(c => '<button class="sw" data-a="color" data-v="' + c + '" data-c="' + c + '" aria-label="' + c + '" aria-pressed="' + ((S.color || 'green') === c) + '"></button>').join('') + '</div></div>' + '<label class="row"><input type="checkbox" id="big" data-f="big"' + (S.big ? ' checked' : '') + '>' + t('big') + '</label></div>' +
+    return '<div class="card">' + select(t('lang'), 'lang', [['auto', t('auto')]].concat(LANGS)) + select(t('theme'), 'theme', [['auto', t('auto')], ['light', t('light')], ['dark', t('dark')]]) + '<div>' + t('color') + '<div class="row">' + ['green', 'teal', 'blue', 'purple', 'brown', 'rose'].map(c => '<button class="sw" data-a="color" data-v="' + c + '" data-c="' + c + '" aria-label="' + c + '" aria-pressed="' + (!S.custom && (S.color || 'green') === c) + '"></button>').join('') + '</div></div><label class="row">' + (lang() === 'ar' ? 'لون من اختيارك' : 'Custom colour') + '<input type="color" id="custom" value="' + (S.custom || '#1e7b34') + '"></label>' + '<label class="row"><input type="checkbox" id="big" data-f="big"' + (S.big ? ' checked' : '') + '>' + t('big') + '</label></div>' +
       '<div class="card">' + select(t('method'), 'method', E.METHODS.map(m => [m, t('m_' + m)])) + select(t('madhab'), 'madhab', [['shafi', t('shafi')], ['hanafi', t('hanafi')]]) + field(t('hij'), 'hijriOffset') + '<details><summary>' + t('adjust') + '</summary><div class="card">' + E.IDS.map(id => field(t(id), 'adjust.' + id)).join('') + '</div></details></div>' +
       '<div class="card"><h2>' + t('alerts') + '</h2><p class="small muted">' + t('openNote') + '</p>' + nt + field(t('before'), 'before') + field(t('every'), 'every') + field(t('max'), 'max') + field(t('endWarn'), 'endWarn') + field(t('suhoorMin'), 'suhoorMin') + select(t('volume'), 'volume', [['normal', t('normal')], ['loud', t('loud')], ['max', t('maxv')]]) + '</div>' +
       '<div class="card"><h2>' + t('tones') + '</h2>' + E.IDS.map(id => '<div class="row"><div class="grow">' + select(t(id), 'tones.' + id, tones) + '</div>' + btn('play', t('test'), id) + '</div>').join('') + select(t('remind'), 'remind', ['beep', 'vibrate', 'silent'].map(x => [x, t('tn_' + x)])) + btn('stop', t('stop')) + '</div>' +
@@ -163,8 +163,17 @@
       '<div class="card"><h2>' + t('backupT') + '</h2><textarea id="bk" rows="3" placeholder="' + t('paste') + '"></textarea><div class="row">' + btn('backup', t('copy')) + btn('restore', t('restoreB')) + '</div></div>' + field(t('wirdGoal'), 'wirdGoal') +
       (ui.donate ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(ui.donate) + '">' + t('donate') + '</a>' : '') + '<p class="small muted">' + t('disclaimer') + '</p>' + btn('reset', ui.confirm ? t('sure') : t('reset'));
   }
+  function tint(c, th) {
+    const s = document.documentElement.style; ['--accent', '--accent-ink', '--accent-soft'].forEach(p => s.removeProperty(p));
+    if (!/^#[0-9a-f]{6}$/i.test(c || '')) return;
+    const dark = th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    const lum = [1, 3, 5].reduce((n, i, k) => n + parseInt(c.substr(i, 2), 16) / 255 * [0.3, 0.59, 0.11][k], 0);
+    s.setProperty('--accent', dark ? 'color-mix(in srgb, ' + c + ' 60%, white)' : lum > 0.45 ? 'color-mix(in srgb, ' + c + ' 55%, black)' : c);
+    s.setProperty('--accent-ink', dark ? '#0b1210' : '#ffffff');
+    s.setProperty('--accent-soft', 'color-mix(in srgb, ' + c + ' 20%, var(--surface))');
+  }
   function render() {
-    const d = document.documentElement; d.lang = lang(); d.dir = lang() === 'ar' || lang() === 'ur' ? 'rtl' : 'ltr'; d.dataset.color = S.color || 'green';
+    const d = document.documentElement; d.lang = lang(); d.dir = lang() === 'ar' || lang() === 'ur' ? 'rtl' : 'ltr'; d.dataset.color = S.color || 'green'; tint(S.custom, S.theme);
     if (S.theme === 'auto') d.removeAttribute('data-theme'); else d.setAttribute('data-theme', S.theme);
     document.title = appName(); d.style.fontSize = S.big ? '20px' : '';
     const views = { today: todayView, log: logView, adhkar: adhkarView, qibla: qiblaView, more: moreView };
@@ -217,7 +226,7 @@
     if (a === 'backlang') ui.step = '';
     if (a === 'start') { S.onboarded = true; S.since = Date.now(); scrollTo(0, 0); }
     if (a === 'sub') ui.sub = v;
-    if (a === 'color') S.color = v;
+    if (a === 'color') { S.color = v; S.custom = ''; }
     if (a === 'wird') { const d = E.dayKey(new Date(), S.loc.tz); S.wird[d] = Math.max(0, (S.wird[d] || 0) + +v); }
     if (a === 'unlock') { if (document.getElementById('pinin').value === S.pin) { ui.unlocked = true; render(); } else toast(t('wrongPin')); return; }
     if (a === 'setpin') { const p = document.getElementById('newpin').value; if (p && !/^\d{4}$/.test(p)) return toast(t('pinRule')); S.pin = p; ui.unlocked = true; save(); return toast('✓'); }
@@ -249,6 +258,7 @@
   });
   document.addEventListener('input', ev => { if (ev.target.id === 'q') { ui.q = ev.target.value; document.getElementById('res').innerHTML = results(); } });
   document.addEventListener('change', ev => {
+    if (ev.target.id === 'custom') { S.custom = ev.target.value; save(); render(); return; }
     const e = ev.target;
     if (e.dataset.ad && e.files[0]) { const id = e.dataset.ad; delete audUrl[id]; audPut(id, e.files[0]).then(() => audLoad(id)).then(() => toast('✓ ' + t('tn_' + id))); return; }
     if (e.dataset.j) { const [k, i] = e.dataset.j.split('|'); S.log[k][i].j = e.checked; }
