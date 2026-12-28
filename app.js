@@ -96,18 +96,21 @@
     const n = E.next(cfg(), now);
     return '<svg class="wheel" viewBox="0 0 260 260"><circle cx="130" cy="130" r="92" fill="none" stroke="var(--line)"/>' + parts + (n ? '<text x="130" y="122">' + pname(n.id, n.key) + ' ' + t('in') + '</text><text x="130" y="146" style="font-size:22px">' + dur(n.at - now) + '</text>' : '') + '</svg>';
   }
+  function nextCard(now) {
+    const n = E.next(cfg(), now); if (!n) return '';
+    return '<div class="card nextp"><span class="small">' + pname(n.id, n.key) + ' ' + t('in') + '</span><b class="num">' + dur(n.at - now) + '</b><span class="num">' + fmt(n.at) + '</span></div>';
+  }
   function todayView() {
     const now = new Date(), key = E.dayKey(now, S.loc.tz), tm = E.times(cfg(), key), en = E.ends(cfg(), key);
-    let h = '<div class="row between"><span>' + esc(S.loc.name) + '</span>' + btn('relocate', t('change')) + '</div>' + askCard(now);
+    let h = '<div class="row between"><span>' + esc(S.loc.name) + '</span>' + btn('relocate', t('change')) + '</div>' + nextCard(now) + askCard(now);
     if (E.weekday(key) === 5) h += '<div class="card">' + t('friday') + '</div>';
     if (isRamadan(key)) h += '<div class="card"><h2>' + t('ramadan') + '</h2><div class="row between"><span>' + t('suhoor') + '</span><b class="num">' + fmt(new Date(+tm.fajr - S.suhoorMin * 60000)) + '</b></div></div>';
-    h += '<div class="card">' + wheel(tm, en, key, now) + '<div class="row between small muted"><span>' + t('sunrise') + '</span><span>' + fmt(tm.sunrise) + '</span></div></div>';
     const y = E.addDays(key, -1), old = E.pending(cfg(), S.log, now, S.since).filter(p => p.key === y);
     const rows = old.map(p => [p.key, p.id, p.at, p.end]).concat(E.IDS.map(id => [key, id, tm[id], en[id]]));
-    h += '<div class="card">' + rows.map(r => {
+    h += '<div class="card plist"><div class="row between small muted"><span>' + t('sunrise') + '</span><span class="num">' + fmt(tm.sunrise) + '</span></div>' + rows.map(r => {
       const [k, id, at, end] = r, st = status(k, id, now, at, end), rec = (S.log[k] || {})[id];
       return '<div class="pr"><div class="row between"><b>' + pname(id, k) + (k !== key ? ' <span class="small muted">(' + t('yesterday') + ')</span>' : '') + '</b><span class="row"><span>' + fmt(at) + '</span>' + tag(st) + '</span></div>' +
-        (rec ? '<div class="row">' + (rec.s !== 'missed' ? '<label class="row small"><input type="checkbox" id="j-' + k + id + '" data-j="' + k + '|' + id + '"' + (rec.j ? ' checked' : '') + '>' + t('jamaah') + '</label>' : '') + btn('undo', t('undo'), k + '|' + id, 'small') + '</div>' : st !== 'wait' ? '<div class="row">' + btn('prayed', t('prayed'), k + '|' + id, 'primary') + btn('missed', t('missed'), k + '|' + id) + btn('snooze', t('snooze')) + '</div>' : '') + '</div>';
+        (rec ? '<div class="row">' + (rec.s !== 'missed' ? '<label class="row small"><input type="checkbox" id="j-' + k + id + '" data-j="' + k + '|' + id + '"' + (rec.j ? ' checked' : '') + '>' + t('jamaah') + '</label>' : '') + btn('undo', t('undo'), k + '|' + id, 'small') + '</div>' : st !== 'wait' ? '<div class="row">' + btn('prayed', '✓ ' + t('prayed'), k + '|' + id, 'primary tick') + btn('missed', t('missed'), k + '|' + id) + btn('snooze', t('snooze')) + '</div>' : '') + '</div>';
     }).join('') + '</div>';
     const sn = ['r', 'w', 'd'].filter(k => S.sunnah[k]).concat(isRamadan(key) && S.sunnah.t ? ['t'] : []);
     if (sn.length) h += '<div class="card"><h2>' + t('sunnah') + '</h2>' + sn.map(k => '<label class="row"><input type="checkbox" data-s="' + key + '|' + k + '"' + ((S.sdone[key] || {})[k] ? ' checked' : '') + '>' + t(k === 't' ? 'taraweeh' : 'sn_' + k) + '</label>').join('') + '</div>';
@@ -144,7 +147,7 @@
   }
   function moreView() {
     if (ui.sub === 'settings') return btn('tab', t('back'), 'more') + settingsView();
-    return btn('sub', '⚙️ ' + t('settings'), 'settings', 'primary wide') + '<p class="small muted">الإصدار 11</p><div class="card"><h2>' + t('others') + '</h2><div class="row between"><b>هدوء</b><a class="btn" target="_blank" rel="noopener" href="https://ecofriend-apps.github.io/hodooa/">' + t('open') + '</a></div><div class="row between"><b>صدى الذكر</b><a class="btn" target="_blank" rel="noopener" href="https://ecofriend-apps.github.io/sada-dhikr/">' + t('open') + '</a></div></div>';
+    return btn('sub', '⚙️ ' + t('settings'), 'settings', 'primary wide') + '<p class="small muted">الإصدار 12</p><div class="card"><h2>' + t('others') + '</h2><div class="row between"><b>هدوء</b><a class="btn" target="_blank" rel="noopener" href="https://ecofriend-apps.github.io/hodooa/">' + t('open') + '</a></div><div class="row between"><b>صدى الذكر</b><a class="btn" target="_blank" rel="noopener" href="https://ecofriend-apps.github.io/sada-dhikr/">' + t('open') + '</a></div></div>';
   }
   function qiblaView() {
     const q = Math.round(E.qibla(S.loc.lat, S.loc.lng)), h = ui.heading;
