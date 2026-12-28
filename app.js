@@ -115,8 +115,7 @@
     const sn = ['r', 'w', 'd'].filter(k => S.sunnah[k]).concat(isRamadan(key) && S.sunnah.t ? ['t'] : []);
     if (sn.length) h += '<div class="card"><h2>' + t('sunnah') + '</h2>' + sn.map(k => '<label class="row"><input type="checkbox" data-s="' + key + '|' + k + '"' + ((S.sdone[key] || {})[k] ? ' checked' : '') + '>' + t(k === 't' ? 'taraweeh' : 'sn_' + k) + '</label>').join('') + '</div>';
     h += '<div class="card"><h2>' + t('wird') + '</h2><div class="row between"><span class="num">' + (S.wird[key] || 0) + ' / ' + S.wirdGoal + '</span><span class="row">' + btn('wird', '−', '-1') + btn('wird', '+', '1', 'primary') + '</span></div></div>';
-    h += '<div class="card"><label class="row"><input type="checkbox" id="trv" data-f="travel"' + (S.travel ? ' checked' : '') + '>' + t('travel') + '</label>' + (S.travel ? '<p class="small muted">' + t('travelNote') + '</p>' : '') + '</div>';
-    h += '<div class="card"><label class="row"><input type="checkbox" id="exc" data-f="excuse"' + (S.excuse ? ' checked' : '') + '>' + t('excuse') + '</label></div>';
+    if (S.travel) h += '<div class="card"><b>' + t('travel') + '</b><p class="small muted">' + t('travelNote') + '</p></div>';
     return h + '<p class="small muted">' + t('openNote') + '</p>';
   }
 
@@ -147,7 +146,7 @@
   }
   function moreView() {
     if (ui.sub === 'settings') return btn('tab', t('back'), 'more') + settingsView();
-    return btn('sub', '⚙️ ' + t('settings'), 'settings', 'primary wide') + '<p class="small muted">الإصدار 12</p><div class="card"><h2>' + t('others') + '</h2><div class="row between"><b>هدوء</b><a class="btn" target="_blank" rel="noopener" href="https://ecofriend-apps.github.io/hodooa/">' + t('open') + '</a></div><div class="row between"><b>صدى الذكر</b><a class="btn" target="_blank" rel="noopener" href="https://ecofriend-apps.github.io/sada-dhikr/">' + t('open') + '</a></div></div>';
+    return btn('sub', '⚙️ ' + t('settings'), 'settings', 'primary wide') + '<p class="small muted">الإصدار 13</p><div class="card"><h2>' + t('others') + '</h2><div class="row between"><b>هدوء</b><a class="btn" target="_blank" rel="noopener" href="https://ecofriend-apps.github.io/hodooa/">' + t('open') + '</a></div><div class="row between"><b>صدى الذكر</b><a class="btn" target="_blank" rel="noopener" href="https://ecofriend-apps.github.io/sada-dhikr/">' + t('open') + '</a></div></div>';
   }
   function qiblaView() {
     const q = Math.round(E.qibla(S.loc.lat, S.loc.lng)), h = ui.heading;
@@ -162,6 +161,7 @@
       '<div class="card"><h2>' + t('tones') + '</h2>' + E.IDS.map(id => '<div class="row"><div class="grow">' + select(t(id), 'tones.' + id, tones) + '</div>' + btn('play', t('test'), id) + '</div>').join('') + select(t('remind'), 'remind', ['beep', 'vibrate', 'silent'].map(x => [x, t('tn_' + x)])) + btn('stop', t('stop')) + '</div>' +
       '<div class="card"><h2>' + t('files') + '</h2><p class="small muted">' + t('filesNote') + '</p>' + ADHANS.map(x => '<label class="f">' + t('tn_' + x) + (audUrl[x] ? ' ✓' : '') + '<input type="file" data-ad="' + x + '" id="af-' + x + '" accept="audio/*"></label>').join('') + '</div>' +
       '<div class="card"><h2>' + t('sunnah') + '</h2>' + [['r', 'sn_r'], ['w', 'sn_w'], ['d', 'sn_d'], ['t', 'taraweeh']].map(x => '<label class="row"><input type="checkbox" id="sn-' + x[0] + '" data-f="sunnah.' + x[0] + '"' + (S.sunnah[x[0]] ? ' checked' : '') + '>' + t(x[1]) + '</label>').join('') + '</div>' +
+      '<div class="card"><label class="row"><input type="checkbox" id="trv" data-f="travel"' + (S.travel ? ' checked' : '') + '>' + t('travel') + '</label>' + (S.travel ? '<p class="small muted">' + t('travelNote') + '</p>' : '') + '<label class="row"><input type="checkbox" id="exc" data-f="excuse"' + (S.excuse ? ' checked' : '') + '>' + t('excuse') + '</label>' + (S.excuse ? '<p class="small muted">' + t('excuseNote') + '</p>' : '') + '</div>' +
       '<div class="card"><h2>' + t('lock') + '</h2><input id="newpin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="' + t('pinRule') + '">' + btn('setpin', t('save')) + '</div>' +
       '<div class="card"><h2>' + t('backupT') + '</h2><textarea id="bk" rows="3" placeholder="' + t('paste') + '"></textarea><div class="row">' + btn('backup', t('copy')) + btn('restore', t('restoreB')) + '</div></div>' + field(t('wirdGoal'), 'wirdGoal') +
       (ui.donate ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(ui.donate) + '">' + t('donate') + '</a>' : '') + '<p class="small muted">' + t('disclaimer') + '</p>' + btn('reset', ui.confirm ? t('sure') : t('reset'));
